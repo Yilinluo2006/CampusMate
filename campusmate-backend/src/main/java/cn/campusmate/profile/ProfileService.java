@@ -1,5 +1,7 @@
 package cn.campusmate.profile;
 
+import java.util.Comparator;
+
 import java.util.List;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
@@ -41,5 +43,28 @@ public class ProfileService {
             mapper.addTag(id, tag);
         }
         return interests(id);
+    }
+
+    public List<TimeSlot> availability(long id) {
+        return mapper.availability(id);
+    }
+
+    @Transactional
+    public List<TimeSlot> saveSlots(long id, List<TimeSlot> input) {
+        var slots = input.stream().sorted(Comparator.comparing(TimeSlot::dayOfWeek)
+                .thenComparing(TimeSlot::startMinute)).toList();
+        int[] lastEnd = new int[8];
+        for (var slot : slots) {
+            if (slot.startMinute() >= slot.endMinute() || slot.startMinute() < lastEnd[slot.dayOfWeek()]) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "起始时间须早于结束时间，且时段不能重叠");
+            }
+            lastEnd[slot.dayOfWeek()] = slot.endMinute();
+        }
+        mapper.lockProfile(id);
+        mapper.clearSlots(id);
+        for (var slot : slots) {
+            mapper.addSlot(id, slot);
+        }
+        return slots;
     }
 }

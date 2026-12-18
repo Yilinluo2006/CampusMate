@@ -31,4 +31,19 @@ public interface ProfileMapper {
 
     @Insert("INSERT INTO user_tag(user_id, tag_id) VALUES(#{id}, #{tag})")
     void addTag(@Param("id") long id, @Param("tag") long tag);
+
+    @Select("""
+        SELECT day_of_week, start_minute, end_minute FROM user_availability
+        WHERE user_id = #{id} ORDER BY day_of_week, start_minute
+        """)
+    List<TimeSlot> availability(long id);
+
+    @Delete("DELETE FROM user_availability WHERE user_id = #{id}")
+    void clearSlots(long id);
+
+    @Insert("""
+        INSERT INTO user_availability(user_id, day_of_week, start_minute, end_minute)
+        VALUES(#{id}, #{s.dayOfWeek}, #{s.startMinute}, #{s.endMinute})
+        """)
+    void addSlot(@Param("id") long id, @Param("s") TimeSlot slot);
 }

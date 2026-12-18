@@ -1,5 +1,7 @@
 package cn.campusmate.profile;
 
+import jakarta.validation.constraints.Size;
+
 import java.util.List;
 import java.util.Set;
 import jakarta.validation.constraints.NotNull;
@@ -48,5 +50,20 @@ public class ProfileController {
     public Result<List<Interest>> saveTags(@Parameter(hidden = true) @RequestAttribute("currentUser") CurrentUser user,
                                            @Valid @RequestBody Tags input) {
         return Result.ok(service.saveTags(user.id(), input.tagIds()));
+    }
+
+    public record Schedule(@NotNull @Size(max = 100) List<@Valid @NotNull TimeSlot> slots) {}
+
+    @GetMapping("/availability")
+    @Operation(summary = "查看每周空闲时段")
+    public Result<List<TimeSlot>> availability(@Parameter(hidden = true) @RequestAttribute("currentUser") CurrentUser user) {
+        return Result.ok(service.availability(user.id()));
+    }
+
+    @PutMapping("/availability")
+    @Operation(summary = "保存每周空闲时段，空数组清空")
+    public Result<List<TimeSlot>> saveSlots(@Parameter(hidden = true) @RequestAttribute("currentUser") CurrentUser user,
+                                            @Valid @RequestBody Schedule input) {
+        return Result.ok(service.saveSlots(user.id(), input.slots()));
     }
 }
