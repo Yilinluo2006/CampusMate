@@ -113,3 +113,72 @@ CREATE TABLE activity_member (
     FOREIGN KEY (activity_id, user_id) REFERENCES activity_application(activity_id, user_id),
     CHECK (left_at IS NULL OR left_at >= joined_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE activity_favorite (
+    activity_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (activity_id, user_id),
+    INDEX idx_favorites (user_id, created_at),
+    FOREIGN KEY (activity_id) REFERENCES activity(id),
+    FOREIGN KEY (user_id) REFERENCES sys_user(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE activity_comment (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    activity_id BIGINT NOT NULL,
+    author_id BIGINT NOT NULL,
+    body VARCHAR(500) NOT NULL,
+    hidden BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_thread (activity_id, created_at, id),
+    FOREIGN KEY (activity_id) REFERENCES activity(id),
+    FOREIGN KEY (author_id) REFERENCES sys_user(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE activity_review (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    activity_id BIGINT NOT NULL,
+    reviewer_id BIGINT NOT NULL,
+    recipient_id BIGINT NOT NULL,
+    rating TINYINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    body VARCHAR(300),
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (activity_id, reviewer_id, recipient_id),
+    CHECK (reviewer_id <> recipient_id),
+    FOREIGN KEY (activity_id) REFERENCES activity(id),
+    FOREIGN KEY (reviewer_id) REFERENCES sys_user(id),
+    FOREIGN KEY (recipient_id) REFERENCES sys_user(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE sys_message (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    recipient_id BIGINT NOT NULL,
+    activity_id BIGINT,
+    subject VARCHAR(100) NOT NULL,
+    body VARCHAR(500) NOT NULL,
+    read_at DATETIME,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_inbox (recipient_id, read_at, created_at),
+    FOREIGN KEY (recipient_id) REFERENCES sys_user(id),
+    FOREIGN KEY (activity_id) REFERENCES activity(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE sys_report (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    activity_id BIGINT NOT NULL,
+    reporter_id BIGINT NOT NULL,
+    reason VARCHAR(500) NOT NULL,
+    status ENUM('OPEN','UPHELD','DISMISSED') NOT NULL DEFAULT 'OPEN',
+    handler_id BIGINT,
+    resolution VARCHAR(500),
+    handled_at DATETIME,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_moderation (status, created_at),
+    CHECK ((status = 'OPEN' AND handler_id IS NULL AND handled_at IS NULL AND resolution IS NULL)
+        OR (status <> 'OPEN' AND handler_id IS NOT NULL AND handled_at IS NOT NULL
+            AND resolution IS NOT NULL AND CHAR_LENGTH(TRIM(resolution)) > 0)),
+    FOREIGN KEY (activity_id) REFERENCES activity(id),
+    FOREIGN KEY (reporter_id) REFERENCES sys_user(id),
+    FOREIGN KEY (handler_id) REFERENCES sys_user(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
