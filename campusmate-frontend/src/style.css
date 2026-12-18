@@ -106,3 +106,5 @@ h1{font-size:23px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .narrow .filters{margin:0}
 @media(max-width:600px){.two{grid-template-columns:1fr}.narrow .row{flex-wrap:wrap}}
+.slot{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:8px}
+@media(max-width:600px){.slot input,.slot select{padding:8px 2px;font-size:13px}}

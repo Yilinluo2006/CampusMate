@@ -15,6 +15,7 @@ const router = createRouter({
     { path: '/mine', component: () => import('./Browse.vue') },
     { path: '/activity/:id', component: () => import('./Detail.vue') },
     { path: '/new', component: () => import('./Publish.vue') },
+    { path: '/profile', component: () => import('./Profile.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ]
 })
