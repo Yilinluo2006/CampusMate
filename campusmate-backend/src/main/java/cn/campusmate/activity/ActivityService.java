@@ -52,4 +52,8 @@ public class ActivityService {
         }
         return mapper.search(new Page<>(page, size), uid, keyword.strip(), area.strip(), categoryId);
     }
+
+    public List<ActivityView> recommendations(long uid) {
+        return mapper.recommendations(uid);
+    }
 }

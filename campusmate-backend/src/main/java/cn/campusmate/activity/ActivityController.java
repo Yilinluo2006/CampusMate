@@ -48,4 +48,10 @@ public class ActivityController {
             @RequestParam(defaultValue = "10") int size) {
         return Result.ok(service.search(user.id(), keyword, area, categoryId, page, size));
     }
+
+    @GetMapping("/recommendations")
+    @Operation(summary = "按共同兴趣数和开始时间推荐最多十个可报名活动")
+    public Result<List<ActivityView>> recommendations(@Parameter(hidden = true) @RequestAttribute("currentUser") CurrentUser user) {
+        return Result.ok(service.recommendations(user.id()));
+    }
 }

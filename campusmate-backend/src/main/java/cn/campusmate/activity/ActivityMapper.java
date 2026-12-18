@@ -60,4 +60,11 @@ public interface ActivityMapper {
         """)
     Page<ActivityView> search(Page<ActivityView> page, @Param("uid") long uid,
             @Param("keyword") String keyword, @Param("area") String area, @Param("categoryId") Long categoryId);
+
+    @Select(VIEW + """
+        AND a.owner_id <> #{uid} AND a.signup_deadline > UTC_TIMESTAMP()
+        AND a.joined_count < a.capacity AND (ap.status IS NULL OR ap.status IN ('WITHDRAWN','LEFT'))
+        ORDER BY common_tags DESC, a.starts_at, a.id LIMIT 10
+        """)
+    List<ActivityView> recommendations(@Param("uid") long uid);
 }
