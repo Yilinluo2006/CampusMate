@@ -10,7 +10,9 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
   routes: [
     { path: '/login', component: Login },
-    { path: '/', component: { render: () => '校园首页' } },
+    { path: '/', component: () => import('./Browse.vue') },
+    { path: '/square', component: () => import('./Browse.vue') },
+    { path: '/mine', component: () => import('./Browse.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ]
 })
