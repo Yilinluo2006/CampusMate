@@ -59,4 +59,21 @@ public class MembershipService {
         mapper.join(id, uid);
         return "APPROVED";
     }
+
+    public String leave(long id, long uid) {
+        var event = lock(id);
+        String state = mapper.status(id, uid);
+        if ("PENDING".equals(state)) {
+            mapper.change(id, uid, "WITHDRAWN");
+            return "WITHDRAWN";
+        }
+        if (!"APPROVED".equals(state) || event.beforeStart() == 0) {
+            throw new ResponseStatusException(CONFLICT, "只有活动开始前的成员可以退出");
+        }
+        if (mapper.leave(id, uid) != 1 || mapper.release(id) != 1) {
+            throw new ResponseStatusException(CONFLICT, "成员或名额状态异常");
+        }
+        mapper.change(id, uid, "LEFT");
+        return "LEFT";
+    }
 }

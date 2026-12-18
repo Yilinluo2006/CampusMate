@@ -37,4 +37,10 @@ public class MembershipController {
             @Parameter(hidden = true) @RequestAttribute("currentUser") CurrentUser user) {
         return Result.ok(service.review(id, user.id(), uid, accept));
     }
+
+    @DeleteMapping("/{id}/applications/me")
+    @Operation(summary = "撤回我的申请或退出未开始的活动")
+    public Result<String> leave(@PathVariable long id, @Parameter(hidden = true) @RequestAttribute("currentUser") CurrentUser user) {
+        return Result.ok(service.leave(id, user.id()));
+    }
 }

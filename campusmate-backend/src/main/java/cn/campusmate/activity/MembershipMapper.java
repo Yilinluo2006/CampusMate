@@ -46,4 +46,13 @@ public interface MembershipMapper {
         ON DUPLICATE KEY UPDATE left_at=NULL, joined_at=UTC_TIMESTAMP()
         """)
     void join(@Param("id") long id, @Param("uid") long uid);
+
+    @Update("""
+        UPDATE activity_member SET left_at=UTC_TIMESTAMP()
+        WHERE activity_id=#{id} AND user_id=#{uid} AND left_at IS NULL
+        """)
+    int leave(@Param("id") long id, @Param("uid") long uid);
+
+    @Update("UPDATE activity SET joined_count=joined_count-1 WHERE id=#{id} AND joined_count>0")
+    int release(long id);
 }
