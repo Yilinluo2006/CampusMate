@@ -46,11 +46,14 @@ public class ActivityService {
         return activity;
     }
 
-    public Page<ActivityView> search(long uid, String keyword, String area, Long categoryId, int page, int size) {
+    public Page<ActivityView> search(long uid, String keyword, String area, Long categoryId, int page, int size, String scope) {
+        if (!Set.of("all", "created", "applied").contains(scope)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "无效的活动范围");
+        }
         if (page < 1 || size < 1 || size > 100) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "页码从 1 开始，每页 1 至 100 条");
         }
-        return mapper.search(new Page<>(page, size), uid, keyword.strip(), area.strip(), categoryId);
+        return mapper.search(new Page<>(page, size), uid, keyword.strip(), area.strip(), categoryId, scope);
     }
 
     public List<ActivityView> recommendations(long uid) {

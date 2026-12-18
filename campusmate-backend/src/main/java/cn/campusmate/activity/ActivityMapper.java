@@ -56,10 +56,13 @@ public interface ActivityMapper {
         AND (#{categoryId} IS NULL OR a.category_id = #{categoryId})
         AND (#{area} = '' OR a.area = #{area})
         AND (#{keyword} = '' OR LOCATE(#{keyword}, a.title) > 0 OR LOCATE(#{keyword}, a.location) > 0)
+        AND (#{scope} = 'all' OR (#{scope} = 'created' AND a.owner_id = #{uid})
+             OR (#{scope} = 'applied' AND ap.user_id IS NOT NULL))
         ORDER BY (a.ends_at <= UTC_TIMESTAMP()), a.starts_at, a.id
         """)
     Page<ActivityView> search(Page<ActivityView> page, @Param("uid") long uid,
-            @Param("keyword") String keyword, @Param("area") String area, @Param("categoryId") Long categoryId);
+            @Param("keyword") String keyword, @Param("area") String area, @Param("categoryId") Long categoryId,
+            @Param("scope") String scope);
 
     @Select(VIEW + """
         AND a.owner_id <> #{uid} AND a.signup_deadline > UTC_TIMESTAMP()

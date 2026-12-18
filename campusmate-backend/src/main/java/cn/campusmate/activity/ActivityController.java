@@ -45,8 +45,8 @@ public class ActivityController {
     public Result<Page<ActivityView>> search(@Parameter(hidden = true) @RequestAttribute("currentUser") CurrentUser user,
             @RequestParam(defaultValue = "") String keyword, @RequestParam(defaultValue = "") String area,
             @RequestParam(required = false) Long categoryId, @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return Result.ok(service.search(user.id(), keyword, area, categoryId, page, size));
+            @RequestParam(defaultValue = "10") int size, @RequestParam(defaultValue = "all") String scope) {
+        return Result.ok(service.search(user.id(), keyword, area, categoryId, page, size, scope));
     }
 
     @GetMapping("/recommendations")
