@@ -47,3 +47,41 @@ mvn test 运行 JWT 单元测试，不依赖数据库。真实注册、登录、
 兴趣列表返回 id、name 和 chosen。先读取列表再选择实际 ID。时段按校园当地时间填写，周一为 1，周日为 7。示例为周六 14:00 到 16:00。跨午夜的时段按天拆开，不能重叠。传入空数组即可清空兴趣或时段。
 
 仅在应用连接独立测试库且已导入基础数据时，在本目录运行 `./scripts/test-profile.ps1 -Port 8080`。该脚本每次注册两个随机测试账号并保留在测试库中，检查登录、用户隔离、保存、错误输入与清空。
+
+## 活动招募与组队
+
+以下路径均以 `/api/activities` 为前缀，需要登录。名额不包含发起人。时间使用带时区的 ISO 8601 格式，示例中的日期须替换为未来时间，分类与标签 ID 以当前数据库为准。
+
+| 方法与相对路径 | 用法 |
+| --- | --- |
+| GET /categories | 读取分类 ID 和名称 |
+| POST 根路径 | 发布活动，返回活动 ID。默认 REVIEW 需要审核，DIRECT 直接加入 |
+| GET 根路径 | 可选 keyword、categoryId、area、page、size。按标题或地点搜索，页码从 1 起，每页最多 100 条。data.records 为当前页，data.total 为总数 |
+| GET /{id} | 查看活动、发起人昵称、当前人数、招募状态 state 和本人申请状态 myStatus |
+| GET /recommendations | 最多返回 10 个可报名活动，按共同兴趣数 commonTags 降序，再按开始时间升序。无共同兴趣时按时间推荐 |
+| POST /{id}/applications | 无请求体，返回 PENDING 或 APPROVED |
+| GET /{id}/applications | 仅发起人可查看申请，包含申请人 userId、昵称及状态 |
+| PUT /{id}/applications/{uid}?accept=true | 发起人批准指定用户的待审核申请，拒绝时改为 false |
+| DELETE /{id}/applications/me | 撤回待审核申请，或在活动开始前退出并释放名额 |
+
+发布示例
+
+```json
+{
+  "categoryId": 2,
+  "title": "周末羽毛球",
+  "description": "新手友好，自带球拍",
+  "area": "东区",
+  "location": "体育馆",
+  "signupDeadline": "2030-06-01T12:00:00+08:00",
+  "startsAt": "2030-06-01T14:00:00+08:00",
+  "endsAt": "2030-06-01T16:00:00+08:00",
+  "capacity": 3,
+  "joinMode": "REVIEW",
+  "tagIds": [6]
+}
+```
+
+未登录返回 401。非发起人审核返回 403。重复申请、名额不足或重复退出返回 409。待审核申请不占名额，审批冲突时仍保留待审核状态。
+
+仅在独立测试库中运行 `./scripts/test-activity.ps1 -Port 8080`。每次会创建并保留三个测试账号和两条活动，测试两人争抢最后一个名额、退出与重报等场景。
