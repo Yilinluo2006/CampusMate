@@ -17,3 +17,6 @@ application-local.*
 *.pem
 *.p12
 *.jks
+
+# 本地演示数据库、账号与构建日志
+.campusmate-*/
