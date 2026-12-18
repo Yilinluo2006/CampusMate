@@ -8,17 +8,25 @@ import { time, labels, type Activity } from './model'
 const path = 'activities/'+useRoute().params.id
 const activity = ref<Activity>(), owner = ref(false), busy = ref(false)
 const applicants = ref<{userId:number; nickname:string; status:string}[]>([])
+const failure = ref('')
 async function load() {
-  const [a, me] = await Promise.all([api<Activity>(path), api<{id:number}>('users/me')])
-  activity.value = a
-  owner.value = a.ownerId === me.id
-  if (owner.value) applicants.value = await api(path+'/applications')
+  failure.value = ''
+  try {
+    const [a, me] = await Promise.all([api<Activity>(path), api<{id:number}>('users/me')])
+    activity.value = a
+    owner.value = a.ownerId === me.id
+    if (owner.value) applicants.value = await api(path+'/applications')
+  } catch (e) {
+    activity.value = undefined
+    failure.value = (e as Error).message
+  }
 }
 async function act(method:string, suffix = '') {
   busy.value = true
   try {
     const state = await api<string>(path+'/applications'+suffix, method)
-    notify(state==='PENDING'?'已提交申请':state==='APPROVED'?'报名成功':labels[state])
+    if (method === 'PUT') notify(state === 'APPROVED' ? '已同意申请' : '已拒绝申请')
+    else notify(state === 'PENDING' ? '已提交申请' : state === 'APPROVED' ? '报名成功' : labels[state])
   } finally {
     try { await load() } finally { busy.value = false }
   }
@@ -28,6 +36,9 @@ onMounted(load)
 <template>
   <div class="stack narrow">
     <RouterLink to="/square" class="back"><ArrowLeft/> 搭子广场</RouterLink>
+    <div v-if="failure" class="panel empty" role="alert">
+      <h3>{{ failure }}</h3><button class="outline" @click="load">重试</button>
+    </div>
     <section v-if="activity" class="panel stack">
       <div class="row between"><span class="pill">{{activity.category}}</span>{{labels[activity.state]}}</div>
       <div><h1>{{activity.title}}</h1><p>{{activity.nickname}} 发起 · {{activity.joinMode==='DIRECT'?'直接加入':'需审核'}}</p></div>
