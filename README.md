@@ -4,7 +4,7 @@
 
 ## 开发状态
 
-后端已支持注册登录、个人资料、兴趣与时段设置、活动发布、广场搜索、组队审核和兴趣推荐。[后端启动与接口验证](campusmate-backend/README.md)包含环境配置和测试步骤。前端尚未接入。
+后端已支持注册登录、个人资料、兴趣与时段设置、活动发布、广场搜索、组队审核和兴趣推荐。[后端启动与接口验证](campusmate-backend/README.md)包含环境配置和测试步骤。[前端启动与双账号演示](campusmate-frontend/README.md)覆盖发布、申请、审核和退出。
 
 ## 技术选型
 
@@ -19,3 +19,5 @@
 [查看首版业务流程与验收场景](docs/requirements/core.md)
 
 [数据库设计、表关系与初始化步骤](docs/database/design.md)
+
+![搭个伴首页（演示数据）](docs/screenshots/desktop.png)
