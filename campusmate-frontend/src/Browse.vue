@@ -12,11 +12,13 @@ const icons = [BookOpen,Dumbbell,Utensils,Gamepad2,Palette,Bike,Trophy,Film,Shap
 const categories = ref<Category[]>([]), items = ref<Activity[]>([])
 const scope = ref(mine ? 'created' : 'all')
 const keyword = ref(''), area = ref(''), category = ref(String(route.query.category || ''))
+const failed = ref(false)
 const page = ref(1), total = ref(0), loading = ref(true)
 let serial = 0
 async function load(n = 1) {
   const current = ++serial
   loading.value = true
+  failed.value = false
   try {
     if (home) items.value = await api<Activity[]>('activities/recommendations')
     else {
@@ -29,6 +31,12 @@ async function load(n = 1) {
       total.value = result.total
       page.value = n
     }
+  } catch (e) {
+    if (current !== serial) return
+    failed.value = true
+    items.value = []
+    total.value = 0
+    throw e
   } finally { if (current === serial) loading.value = false }
 }
 watch([category,scope], () => load())
@@ -65,19 +73,23 @@ onMounted(async () => {
     <RouterLink v-if="home" to="/square">查看全部 <ArrowRight/></RouterLink>
   </div>
   <div v-if="loading" class="empty">正在加载活动…</div>
+  <div v-else-if="failed" class="panel empty">
+    <h3>活动加载失败</h3><button class="outline" @click="load()">重试</button>
+  </div>
   <div v-else-if="!items.length" class="panel empty">
     <Compass/><h3>{{home?'暂时没有可推荐的活动':'这里还没有活动'}}</h3>
     <p>{{home?'试试自己发起活动，邀请同学一起参加。':'可以换个筛选条件，或发布自己的招募。'}}</p>
     <RouterLink to="/new" class="primary"><Plus/>发布招募</RouterLink>
   </div>
   <section v-else class="cards">
-    <RouterLink v-for="a in items" :key="a.id" :to="'/activity/'+a.id" class="panel card">
+    <RouterLink v-for="a in items" :key="a.id" :to="'/activity/'+a.id" class="panel card" :data-category="a.category">
       <div class="row between"><span class="pill"><component :is="icons[categories.findIndex(c=>c.id===a.categoryId)] || Shapes"/>{{a.category}}</span>
-      <span class="status">{{labels[a.myStatus || a.state]}}</span></div>
+      <span class="status" :class="{closed:a.state!=='OPEN'}">{{labels[a.state]}}</span></div>
       <h3>{{a.title}}</h3>
       <span><CalendarDays/>{{time(a.startsAt)}}</span>
       <span><MapPin/>{{a.area}} · {{a.location}}</span>
       <div class="row between foot"><span>{{a.nickname}}</span><span><Users/> {{a.joinedCount}} / {{a.capacity}} 人</span></div>
+      <small v-if="mine && a.myStatus">我的申请 · {{labels[a.myStatus]}}</small>
       <small v-if="home && a.commonTags">有 {{a.commonTags}} 个共同兴趣</small>
     </RouterLink>
   </section>

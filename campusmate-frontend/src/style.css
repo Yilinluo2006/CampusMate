@@ -124,3 +124,12 @@ h1{font-size:23px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:950px){nav{gap:16px}}
 @media(max-width:760px){nav{gap:5px;font-size:14px}}
+.card .status{color:#187058;gap:6px}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.card .closed{color:var(--muted)}
+.card[data-category="运动搭子"] .pill{background:#e3f7f2;color:#147765}
+.card[data-category="兴趣搭子"] .pill{background:#f9ecff;color:#8843aa}
+.card[data-category="干饭搭子"] .pill{background:#fff0e2;color:#a95517}
+.card[data-category="出行搭子"] .pill{background:#e6f3ff;color:#22689b}
+.card .pill svg{color:inherit}
+.empty button{margin-top:16px}
