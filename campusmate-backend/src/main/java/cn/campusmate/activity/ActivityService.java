@@ -1,0 +1,38 @@
+package cn.campusmate.activity;
+
+import java.util.List;
+import java.util.Set;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class ActivityService {
+    private final ActivityMapper mapper;
+
+    public ActivityService(ActivityMapper mapper) {
+        this.mapper = mapper;
+    }
+
+    public List<ActivityMapper.Category> categories() {
+        return mapper.categories();
+    }
+
+    @Transactional
+    public long publish(long owner, ActivityDraft d) {
+        if (d.signupDeadline().isAfter(d.startsAt()) || !d.startsAt().isBefore(d.endsAt())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请检查报名截止、开始和结束时间");
+        }
+        Set<Long> tags = d.tagIds() == null ? Set.of() : d.tagIds();
+        if (categories().stream().noneMatch(c -> c.id() == d.categoryId()) || !mapper.tagIds().containsAll(tags)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "分类或标签不存在");
+        }
+        mapper.insert(owner, d);
+        long id = mapper.insertedId();
+        for (long tag : tags) {
+            mapper.addTag(id, tag);
+        }
+        return id;
+    }
+}

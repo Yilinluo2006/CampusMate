@@ -1,0 +1,34 @@
+package cn.campusmate.activity;
+
+import cn.campusmate.auth.CurrentUser;
+import cn.campusmate.common.Result;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/activities")
+@SecurityRequirement(name = "bearerAuth")
+public class ActivityController {
+    private final ActivityService service;
+
+    public ActivityController(ActivityService service) {
+        this.service = service;
+    }
+
+    @GetMapping("/categories")
+    @Operation(summary = "搭子分类")
+    public Result<List<ActivityMapper.Category>> categories() {
+        return Result.ok(service.categories());
+    }
+
+    @PostMapping
+    @Operation(summary = "发布招募，返回活动 ID")
+    public Result<Long> publish(@Parameter(hidden = true) @RequestAttribute("currentUser") CurrentUser user,
+                                @Valid @RequestBody ActivityDraft draft) {
+        return Result.ok(service.publish(user.id(), draft));
+    }
+}
