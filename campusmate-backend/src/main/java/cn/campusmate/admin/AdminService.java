@@ -32,4 +32,16 @@ public class AdminService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "找不到可管理的普通账号");
         }
     }
+
+    public Page<AdminMapper.ActivityRow> activities(int number, String keyword) {
+        return mapper.activities(page(number), keyword.strip());
+    }
+
+    public void setVisible(long id, boolean visible) {
+        String expected = visible ? "REMOVED" : "PUBLISHED";
+        String target = visible ? "PUBLISHED" : "REMOVED";
+        if (mapper.changeStatus(id, expected, target) != 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "活动不存在或状态已变化，请刷新列表");
+        }
+    }
 }

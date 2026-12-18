@@ -29,4 +29,21 @@ public interface AdminMapper {
 
     @Update("UPDATE sys_user SET enabled=#{enabled} WHERE id=#{id} AND role_code='USER'")
     int setEnabled(@Param("id") long id, @Param("enabled") boolean enabled);
+
+    record ActivityRow(long id, String title, String nickname, String location, String status,
+                       int joinedCount, int capacity, String description) {}
+
+    @Select("""
+        SELECT a.id, a.title, p.nickname, a.location, a.status, a.joined_count, a.capacity, a.description
+        FROM activity a JOIN user_profile p ON p.user_id=a.owner_id
+        WHERE #{q}='' OR LOCATE(#{q},a.title)>0 OR LOCATE(#{q},p.nickname)>0
+        ORDER BY a.id DESC
+        """)
+    Page<ActivityRow> activities(Page<ActivityRow> page, @Param("q") String keyword);
+
+    @Update("""
+        UPDATE activity SET status=#{target}
+        WHERE id=#{id} AND status=#{expected}
+        """)
+    int changeStatus(@Param("id") long id, @Param("expected") String expected, @Param("target") String target);
 }

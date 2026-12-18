@@ -36,4 +36,18 @@ public class AdminController {
         service.setEnabled(id, enabled);
         return Result.ok(null);
     }
+
+    @GetMapping("/activities")
+    @Operation(summary = "按招募标题或发起人昵称查询活动")
+    public Result<Page<AdminMapper.ActivityRow>> activities(@RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "") String keyword) {
+        return Result.ok(service.activities(page, keyword));
+    }
+
+    @PutMapping("/activities/{id}/visible")
+    @Operation(summary = "下架或恢复活动，保留原报名记录")
+    public Result<Void> setVisible(@PathVariable long id, @RequestParam boolean visible) {
+        service.setVisible(id, visible);
+        return Result.ok(null);
+    }
 }
