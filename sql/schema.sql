@@ -45,3 +45,71 @@ CREATE TABLE user_availability (
     UNIQUE (user_id, day_of_week, start_minute, end_minute),
     FOREIGN KEY (user_id) REFERENCES sys_user(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE activity_category (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(32) NOT NULL UNIQUE,
+    sort_order INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE activity (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    owner_id BIGINT NOT NULL,
+    category_id BIGINT NOT NULL,
+    title VARCHAR(100) NOT NULL,
+    description TEXT NOT NULL,
+    cover_url VARCHAR(512),
+    area VARCHAR(64) NOT NULL,
+    location VARCHAR(160) NOT NULL,
+    signup_deadline DATETIME NOT NULL,
+    starts_at DATETIME NOT NULL,
+    ends_at DATETIME NOT NULL,
+    capacity INT NOT NULL COMMENT '不含发起人',
+    joined_count INT NOT NULL DEFAULT 0,
+    join_mode ENUM('REVIEW','DIRECT') NOT NULL DEFAULT 'REVIEW',
+    status ENUM('PUBLISHED','CANCELLED','REMOVED') NOT NULL DEFAULT 'PUBLISHED',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK (signup_deadline <= starts_at AND starts_at < ends_at),
+    CHECK (capacity > 0 AND joined_count BETWEEN 0 AND capacity),
+    INDEX idx_feed (status, starts_at, id),
+    INDEX idx_category_feed (category_id, status, starts_at, id),
+    INDEX idx_owner (owner_id, created_at),
+    FOREIGN KEY (owner_id) REFERENCES sys_user(id),
+    FOREIGN KEY (category_id) REFERENCES activity_category(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE activity_tag (
+    activity_id BIGINT NOT NULL,
+    tag_id BIGINT NOT NULL,
+    PRIMARY KEY (activity_id, tag_id),
+    INDEX idx_tag_activity (tag_id, activity_id),
+    FOREIGN KEY (activity_id) REFERENCES activity(id),
+    FOREIGN KEY (tag_id) REFERENCES interest_tag(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE activity_application (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    activity_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    note VARCHAR(300),
+    status ENUM('PENDING','APPROVED','REJECTED','WITHDRAWN','LEFT','CANCELLED') NOT NULL DEFAULT 'PENDING',
+    applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE (activity_id, user_id),
+    INDEX idx_queue (activity_id, status, applied_at),
+    INDEX idx_mine (user_id, status, applied_at),
+    FOREIGN KEY (activity_id) REFERENCES activity(id),
+    FOREIGN KEY (user_id) REFERENCES sys_user(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 只记录成功入组者。重新加入时复用原行并清空 left_at。
+CREATE TABLE activity_member (
+    activity_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    left_at DATETIME,
+    PRIMARY KEY (activity_id, user_id),
+    INDEX idx_participation (user_id, left_at, activity_id),
+    FOREIGN KEY (activity_id, user_id) REFERENCES activity_application(activity_id, user_id),
+    CHECK (left_at IS NULL OR left_at >= joined_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
