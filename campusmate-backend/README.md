@@ -87,3 +87,28 @@ mvn test 运行 JWT 单元测试，不依赖数据库。真实注册、登录、
 仅在独立测试库中运行 `./scripts/test-activity.ps1 -Port 8080`。每次会创建并保留三个测试账号和两条活动，测试两人争抢最后一个名额、退出与重报等场景。
 
 广场查询还支持 scope 参数。all 表示全部活动，created 表示本人发布，applied 表示本人申请过的活动（包括已退出或撤回）。
+
+## 管理后台
+
+在自己的本地开发库中，通过注册页创建专用账号。使用有权限的数据库账号执行查询，确认库名、用户名和 ID 都属于刚注册的账号。将下面的示例用户名和 ID 替换为实际值。只给自己控制的账号授予管理员权限。
+
+```sql
+USE campusmate;
+SELECT id, username, role_code FROM sys_user WHERE username = 'my_campus_admin';
+UPDATE sys_user SET role_code = 'ADMIN'
+WHERE id = 123 AND username = 'my_campus_admin' AND role_code = 'USER' AND enabled = 1;
+```
+
+更新一行后重新登录，从顶部「管理后台」进入。注册始终生成普通用户，网页不提供授权功能。管理接口使用现有 Bearer 令牌。未登录返回 401，普通用户访问返回 403。
+
+| 请求 | 功能 |
+| --- | --- |
+| GET /api/admin/stats | 普通用户总数（含禁用）、已禁用账号数、未截止且未满员的公开活动数、已下架活动数 |
+| GET /api/admin/users | 按用户名或昵称查询普通用户 |
+| PUT /api/admin/users/{id}/enabled?enabled=false | 禁用普通账号，true 恢复。管理员账号不在可操作范围内 |
+| GET /api/admin/activities | 按活动标题或发起人昵称查询，包含已下架记录 |
+| PUT /api/admin/activities/{id}/visible?visible=false | 下架活动，true 恢复。已取消活动不能恢复 |
+
+两个列表均支持 keyword 和 page，默认第 1 页，每页 10 条。统计在打开页面、点击刷新或完成操作后更新。禁用期间，原令牌不能使用。恢复后，尚未过期的原令牌可继续使用。禁用账号不会自动下架其活动。下架保留成员与报名记录，恢复后仍按原时间和名额判断能否报名。
+
+在独立测试库运行 `./scripts/test-admin.ps1 -Port 8080`，按提示输入测试管理员登录接口返回的令牌。脚本保留一个随机普通账号和一条测试活动。请勿将令牌放入截图或提交到仓库。

@@ -21,3 +21,9 @@
 [数据库设计、表关系与初始化步骤](docs/database/design.md)
 
 ![搭个伴首页（演示数据）](docs/screenshots/desktop.png)
+
+## 管理后台
+
+管理员登录后，顶部显示「管理后台」。支持查看四项统计、检索普通用户、禁用与启用账号，以及下架和恢复招募。公开仓库没有默认管理员或通用密码。
+
+[本地指定管理员及接口说明](campusmate-backend/README.md#管理后台) · [电脑截图](docs/screenshots/admin.png) · [手机截图](docs/screenshots/admin-phone.png)
