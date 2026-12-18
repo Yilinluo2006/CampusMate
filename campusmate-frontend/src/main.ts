@@ -13,6 +13,7 @@ const router = createRouter({
     { path: '/', component: () => import('./Browse.vue') },
     { path: '/square', component: () => import('./Browse.vue') },
     { path: '/mine', component: () => import('./Browse.vue') },
+    { path: '/activity/:id', component: () => import('./Detail.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ]
 })
