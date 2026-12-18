@@ -1,5 +1,9 @@
 package cn.campusmate.profile;
 
+import java.util.List;
+import java.util.Set;
+import jakarta.validation.constraints.NotNull;
+
 import cn.campusmate.auth.CurrentUser;
 import cn.campusmate.common.Result;
 import io.swagger.v3.oas.annotations.Operation;
@@ -29,5 +33,20 @@ public class ProfileController {
     public Result<Profile> save(@Parameter(hidden = true) @RequestAttribute("currentUser") CurrentUser user,
                                 @Valid @RequestBody Profile profile) {
         return Result.ok(service.save(user.id(), profile));
+    }
+
+    public record Tags(@NotNull Set<@NotNull Long> tagIds) {}
+
+    @GetMapping("/interests")
+    @Operation(summary = "查看兴趣列表及我的选择")
+    public Result<List<Interest>> interests(@Parameter(hidden = true) @RequestAttribute("currentUser") CurrentUser user) {
+        return Result.ok(service.interests(user.id()));
+    }
+
+    @PutMapping("/interests")
+    @Operation(summary = "保存我的兴趣，空数组清空选择")
+    public Result<List<Interest>> saveTags(@Parameter(hidden = true) @RequestAttribute("currentUser") CurrentUser user,
+                                           @Valid @RequestBody Tags input) {
+        return Result.ok(service.saveTags(user.id(), input.tagIds()));
     }
 }
