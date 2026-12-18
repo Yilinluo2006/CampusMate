@@ -1,0 +1,54 @@
+搭个伴 CampusMate ｜ 部署与运行说明
+
+一、运行环境
+
+Windows 10 或 11。建议将压缩包完整解压到较短、可写的路径，例如 D:\Course。
+实测版本为 JDK 17、Maven 3.9.16、Node.js 22.23.5（含 npm）和 MySQL Server 8.0.45。
+首次构建需要访问 npm 和 Maven 依赖仓库。无需单独安装 Tomcat。
+请安装 MySQL Server，确保 bin 文件夹同时包含 mysqld.exe 与 mysql.exe。仅安装 Workbench 无法启动数据库。
+
+二、用启动器运行（推荐）
+
+1. 打开源码目录 CampusMate，确认同一层有 Start-Demo.cmd、scripts、sql 及前后端目录。
+2. 双击 Start-Demo.cmd。首次执行会构建 Vue 前端、运行后端单元测试、打包 Spring Boot，
+   再在 .campusmate-demo 下初始化独立 MySQL 数据目录。无需手工导入 SQL 或提供日常数据库密码。
+3. 等待控制台出现 CampusMate READY 后访问 http://127.0.0.1:18781/ 。
+   网页和 API 使用同一端口。接口调试页为 http://127.0.0.1:18781/doc.html 。
+4. 登录密码在本机启动窗口显示。演示库首次创建时随机生成，后续使用同一目录会保留原密码和数据。
+   请保持启动窗口打开。结束时按 Ctrl+C，若出现终止批处理提示则按 Y 确认。
+5. 修改源代码后，在源码目录的终端执行 .\Start-Demo.cmd --build 重新构建。
+
+首次启动会生成 8 个普通账号、1 个管理员和 12 条活动。活动日期相对首次启动时间生成。
+下次启动不会重置已有记录。若活动已过期，可在页面新建招募，或将源码重新解压到空目录。
+
+三、账号与功能检查
+
+普通窗口使用 xiaoyu（小雨），隐私窗口使用 linmu（林木）。两者均为普通账号。
+小雨在广场搜索“羽毛球双打”并申请加入。林木打开“我的搭子 → 我发布的”，选择该活动并同意。
+小雨重新进入“我的搭子 → 我申请的”，即可查看已加入状态和人数变化。活动开始前可以退出。
+管理员账号为 admin_demo。进入“管理后台”可查询用户、启停普通账号、下架或恢复招募。
+查看或改变状态后重新打开详情即可获取最新结果。
+
+四、独立开发方式（可选）
+
+1. 连接自行准备的 MySQL 8.0.16 及以上 8.0 实例，新建空库 campusmate，字符集 utf8mb4。
+   在该空库先执行 sql/schema.sql，再执行 sql/data.sql。提交包的数据库脚本目录提供同一份文件。
+   schema.sql 仅在空库执行一次。data.sql 提供 9 类活动和 24 个兴趣标签，不包含个人账号或密码。
+   独立开发模式下自行注册用户。演示数据仅由启动器在独立演示库内通过 scripts/seed-demo.mjs 生成。
+2. 为应用准备该库的读写账号，按 campusmate-backend/README.md 设置 DB_USER、DB_PASSWORD、
+   JWT_SECRET 等环境变量。默认连接 127.0.0.1 的 3306 端口。进入 campusmate-backend 执行
+   mvn clean verify
+   java -jar target/campusmate-backend-0.1.0-SNAPSHOT.jar
+3. 另开终端，进入 campusmate-frontend 执行 npm.cmd ci，再执行 npm.cmd run dev 。
+   按终端提示访问 Vite 本地地址。默认代理目标为 http://127.0.0.1:8080 。
+   手动设置管理员及回归测试方法见后端 README.md。
+
+五、常见问题
+
+找不到工具　将 JAVA_HOME 指向 JDK 17 根目录，将 Maven 和 Node.js 加入 PATH。
+            若数据库服务未命名为 MySQL80，可将 MYSQL_BIN 指向 MySQL 的 bin 文件夹后重启终端。
+端口占用　　检查 18781 与 33481 是否已被另一演示实例占用。先关闭上一次的启动窗口再重试。
+首次下载失败　检查网络和依赖仓库可用性，在源码目录执行 .\Start-Demo.cmd --build 。
+初始化中断　停止该演示实例，保留原数据目录，在新解压的目录重试。
+账号失效　　启动器每次重启生成新的签名密钥，重新登录即可。
+数据隔离　　.campusmate-demo 和 .campusmate-test 内含本机数据及密钥，勿上传、打包或共享。
