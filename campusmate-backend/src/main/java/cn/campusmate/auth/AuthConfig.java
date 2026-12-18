@@ -24,6 +24,7 @@ public class AuthConfig implements WebMvcConfigurer, HandlerInterceptor {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(this).addPathPatterns("/api/**")
                 .excludePathPatterns("/api/auth/register", "/api/auth/login");
+        registry.addInterceptor(new AdminGuard()).addPathPatterns("/api/admin/**");
     }
 
     @Override
