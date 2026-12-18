@@ -122,3 +122,5 @@ h1{font-size:23px}
   .hero a{font-size:14px;padding:10px 14px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:950px){nav{gap:16px}}
+@media(max-width:760px){nav{gap:5px;font-size:14px}}

@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 
 export const token = ref(sessionStorage.getItem('token') || '')
-export const name = ref('')
+export const isAdmin = ref(false)
 export const message = ref('')
 let timer: number
 export function notify(text: string) {
@@ -11,7 +11,8 @@ export function notify(text: string) {
 }
 export function signOut() {
   sessionStorage.removeItem('token')
-  name.value = token.value = ''
+  isAdmin.value = false
+  token.value = ''
   location.hash = '/login'
 }
 export async function api<T>(path: string, method = 'GET', data?: unknown): Promise<T> {

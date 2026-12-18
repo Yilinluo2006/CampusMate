@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Send, Plus, LogOut, UserRound } from 'lucide-vue-next'
-import { message, token, signOut } from './api'
+import { message, token, signOut, isAdmin } from './api'
 </script>
 <template>
   <header><div class="wrap bar">
@@ -10,6 +10,7 @@ import { message, token, signOut } from './api'
         <RouterLink to="/">首页</RouterLink>
         <RouterLink to="/square">搭子广场</RouterLink>
         <RouterLink to="/mine">我的搭子</RouterLink>
+        <RouterLink v-if="isAdmin" to="/admin">管理后台</RouterLink>
       </nav>
       <div class="row actions">
         <RouterLink to="/new" class="primary"><Plus/>发布招募</RouterLink>
