@@ -1,5 +1,7 @@
 package cn.campusmate.activity;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+
 import java.util.List;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
@@ -34,5 +36,20 @@ public class ActivityService {
             mapper.addTag(id, tag);
         }
         return id;
+    }
+
+    public ActivityView detail(long uid, long id) {
+        var activity = mapper.detail(uid, id);
+        if (activity == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "活动不存在或已下架");
+        }
+        return activity;
+    }
+
+    public Page<ActivityView> search(long uid, String keyword, String area, Long categoryId, int page, int size) {
+        if (page < 1 || size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "页码从 1 开始，每页 1 至 100 条");
+        }
+        return mapper.search(new Page<>(page, size), uid, keyword.strip(), area.strip(), categoryId);
     }
 }

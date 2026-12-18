@@ -1,5 +1,7 @@
 package cn.campusmate.activity;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+
 import cn.campusmate.auth.CurrentUser;
 import cn.campusmate.common.Result;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,5 +32,20 @@ public class ActivityController {
     public Result<Long> publish(@Parameter(hidden = true) @RequestAttribute("currentUser") CurrentUser user,
                                 @Valid @RequestBody ActivityDraft draft) {
         return Result.ok(service.publish(user.id(), draft));
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "活动详情")
+    public Result<ActivityView> detail(@Parameter(hidden = true) @RequestAttribute("currentUser") CurrentUser user, @PathVariable long id) {
+        return Result.ok(service.detail(user.id(), id));
+    }
+
+    @GetMapping
+    @Operation(summary = "搜索搭子广场")
+    public Result<Page<ActivityView>> search(@Parameter(hidden = true) @RequestAttribute("currentUser") CurrentUser user,
+            @RequestParam(defaultValue = "") String keyword, @RequestParam(defaultValue = "") String area,
+            @RequestParam(required = false) Long categoryId, @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return Result.ok(service.search(user.id(), keyword, area, categoryId, page, size));
     }
 }
